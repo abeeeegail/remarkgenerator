@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="/style.css">
+  </head>
+
+  <body>
+    <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Remark Desk — Booking Remark Generator</title>
+<style>
+  :root{
+    --navy-900:#0f1f3d;
+    --navy-800:#152a52;
+    --navy-700:#1e3a6b;
+    --paper:#f6f4ef;
+    --paper-2:#ffffff;
+    --amber:#c8912f;
+    --amber-light:#e3b565;
+    --ink:#1b2436;
+    --ink-soft:#5a6478;
+    --line:#d9d4c7;
+    --ok:#2e7d4f;
+    --warn:#a8471f;
+    --radius:10px;
+    --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, Menlo, monospace;
+    --sans: "IBM Plex Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(200,145,47,0.10), transparent 60%),
+      var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    min-height:100vh;
+    padding:28px 16px 60px;
+  }
+
+  @font-face{
+    font-family:"IBM Plex Sans";
+    src:local("Segoe UI");
+  }
+
+  .wrap{
+    max-width:760px;
+    margin:0 auto;
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:28px;
+  }
+  .stamp{
+    width:46px;height:46px;
+    border-radius:50%;
+    background:var(--navy-900);
+    color:var(--amber-light);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:0.5px;
+    flex:none;
+  }
+  header h1{
+    font-size:22px;
+    margin:0 0 2px;
+    letter-spacing:0.2px;
+    color:var(--navy-900);
+  }
+  header p{
+    margin:0;
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+
+  /* ---------- Card shell ---------- */
+  .card{
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px;
+    margin-bottom:18px;
+    box-shadow:0 1px 2px rgba(15,31,61,0.04);
+  }
+
+  label.field-label{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:1.2px;
+    color:var(--navy-800);
+    text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  label.field-label .hint{
+    font-size:11px;
+    font-weight:500;
+    letter-spacing:0.2px;
+    text-transform:none;
+    color:var(--ink-soft);
+  }
+
+  textarea#rawInput{
+    width:100%;
+    min-height:180px;
+    resize:vertical;
+    border:1.5px solid var(--line);
+    border-radius:8px;
+    padding:14px;
+    font-family:var(--sans);
+    font-size:14.5px;
+    line-height:1.5;
+    color:var(--ink);
+    background:#fdfcf9;
+    outline:none;
+    transition:border-color .15s ease;
+  }
+  textarea#rawInput:focus{
+    border-color:var(--amber);
+  }
+
+  .actions{
+    display:flex;
+    gap:10px;
+    margin-top:14px;
+    flex-wrap:wrap;
+  }
+
+  button{
+    font-family:var(--sans);
+    font-size:14px;
+    font-weight:600;
+    border-radius:7px;
+    padding:11px 20px;
+    cursor:pointer;
+    border:1.5px solid transparent;
+    transition:transform .05s ease, filter .15s ease, background .15s ease;
+  }
+  button:active{transform:translateY(1px);}
+
+  .btn-primary{
+    background:var(--navy-900);
+    color:var(--amber-light);
+    border-color:var(--navy-900);
+    flex:1 1 auto;
+    min-width:180px;
+  }
+  .btn-primary:hover{filter:brightness(1.15);}
+
+  .btn-ghost{
+    background:transparent;
+    color:var(--navy-800);
+    border-color:var(--line);
+  }
+  .btn-ghost:hover{background:#f1eee6;}
+
+  .btn-amber{
+    background:var(--amber);
+    color:#2a1c00;
+    border-color:var(--amber);
+  }
+  .btn-amber:hover{filter:brightness(1.08);}
+
+  /* ---------- Output ticket ---------- */
+  .ticket{
+    position:relative;
+    background:
+      repeating-linear-gradient(135deg, rgba(200,145,47,0.06) 0 10px, transparent 10px 20px),
+      var(--navy-900);
+    border-radius:var(--radius);
+    padding:22px;
+    color:#f2ede1;
+    margin-bottom:18px;
+    display:none;
+  }
+  .ticket.show{display:block;}
+  .ticket::before,
+  .ticket::after{
+    content:"";
+    position:absolute;
+    width:22px;height:22px;
+    background:var(--paper);
+    border-radius:50%;
+    top:50%;
+    transform:translateY(-50%);
+  }
+  .ticket::before{left:-11px;}
+  .ticket::after{right:-11px;}
+
+  .ticket-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:12px;
+    padding-bottom:12px;
+    border-bottom:1px dashed rgba(242,237,225,0.3);
+  }
+  .ticket-head .tag{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:1.5px;
+    color:var(--amber-light);
+    text-transform:uppercase;
+  }
+  .ticket-head .status{
+    font-size:11px;
+    color:#9fb3d6;
+  }
+  .ticket-head .status.ok{color:#8fd6ac;}
+  .ticket-head .status.warn{color:#e3a877;}
+
+  textarea#outputText{
+    width:100%;
+    min-height:140px;
+    resize:vertical;
+    background:transparent;
+    border:none;
+    outline:none;
+    color:#f7f4ea;
+    font-family:var(--mono);
+    font-size:14px;
+    line-height:1.7;
+    letter-spacing:0.1px;
+  }
+
+  .warn-list{
+    margin-top:10px;
+    padding-top:10px;
+    border-top:1px dashed rgba(242,237,225,0.25);
+    font-size:12px;
+    color:#e3c19a;
+  }
+  .warn-list b{color:#f0d6b3;}
+
+  .toast{
+    position:fixed;
+    bottom:24px;
+    left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--navy-900);
+    color:#f2ede1;
+    padding:10px 20px;
+    border-radius:30px;
+    font-size:13px;
+    font-weight:600;
+    box-shadow:0 6px 20px rgba(15,31,61,0.3);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;
+    z-index:50;
+  }
+  .toast.show{
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+  }
+
+  /* ---------- Options (optional / hidden by default) ---------- */
+  details.options summary{
+    cursor:pointer;
+    font-size:13px;
+    font-weight:700;
+    color:var(--navy-800);
+    letter-spacing:0.3px;
+    list-style:none;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  details.options summary::-webkit-details-marker{display:none;}
+  details.options summary .chev{
+    display:inline-block;
+    transition:transform .15s ease;
+    color:var(--amber);
+    font-size:11px;
+  }
+  details.options[open] summary .chev{transform:rotate(90deg);}
+  details.options summary .sub{
+    font-weight:500;
+    color:var(--ink-soft);
+    font-size:12px;
+  }
+
+  .opt-grid{
+    margin-top:16px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px 18px;
+  }
+  @media (max-width:520px){
+    .opt-grid{grid-template-columns:1fr;}
+  }
+
+  .opt-row{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .opt-row.checkline{
+    flex-direction:row;
+    align-items:center;
+    gap:9px;
+  }
+  .opt-row label{
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--navy-800);
+  }
+  .opt-row input[type="text"]{
+    border:1.5px solid var(--line);
+    border-radius:6px;
+    padding:9px 10px;
+    font-family:var(--sans);
+    font-size:13.5px;
+    background:#fdfcf9;
+    outline:none;
+  }
+  .opt-row input[type="text"]:focus{border-color:var(--amber);}
+  .opt-row input[type="checkbox"]{
+    width:16px;height:16px;
+    accent-color:var(--amber);
+  }
+  .opt-full{grid-column:1 / -1;}
+
+  footer{
+    text-align:center;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    margin-top:26px;
+    line-height:1.6;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header>
+    <div class="stamp">RMK</div>
+    <div>
+      <h1>Remark Desk</h1>
+      <p>Paste raw booking notes → get a clean, ready-to-file remark.</p>
+    </div>
+  </header>
+
+  <div class="card">
+    <label class="field-label" for="rawInput">
+      Paste booking details
+      <span class="hint">any wording, any shape — just paste it in</span>
+    </label>
+    <textarea id="rawInput" placeholder="e.g. ms abegail  O/B: MNL-KUL (03SEP26) - MH 805 - 0650-1035 (ECONOMY BASIC) 25kg  I/B: KUL-MNL (09SEP26) - MH 804 - 1725-2125 (ECONOMY FLEX) 35kg - 1 ADT. total myr 6798  CCAGENT14-ABBY"></textarea>
+
+    <div class="actions">
+      <button class="btn-primary" id="generateBtn">Generate remark</button>
+      <button class="btn-ghost" id="clearBtn">Clear</button>
+    </div>
+  </div>
+
+  <div class="ticket" id="ticket">
+    <div class="ticket-head">
+      <span class="tag">Generated remark · editable</span>
+      <span class="status" id="ticketStatus">—</span>
+    </div>
+    <textarea id="outputText" spellcheck="false"></textarea>
+    <div class="warn-list" id="warnList" style="display:none;"></div>
+  </div>
+
+  <div class="actions" id="outputActions" style="display:none; margin-top:-8px;">
+    <button class="btn-amber" id="copyBtn">Copy remark</button>
+  </div>
+
+  <div class="card">
+    <details class="options" id="optionsPanel">
+      <summary>
+        <span class="chev">▶</span>
+        Options
+        <span class="sub">— default agent, baggage, standard remarks</span>
+      </summary>
+
+      <div class="opt-grid">
+        <div class="opt-row">
+          <label for="defaultAgent">Default agent code (used when not found in the paste)</label>
+          <input type="text" id="defaultAgent" placeholder="e.g. CCAGENT14-Abby">
+        </div>
+
+        <div class="opt-row">
+          <label for="customRemark">Extra remark to append (optional)</label>
+          <input type="text" id="customRemark" placeholder="e.g. paid via link using Visa">
+        </div>
+
+        <div class="opt-row checkline">
+          <input type="checkbox" id="includeBaggage">
+          <label for="includeBaggage">Include baggage allowance in remark</label>
+        </div>
+
+        <div class="opt-row checkline">
+          <input type="checkbox" id="includeTnc" checked>
+          <label for="includeTnc">Include "advised pax ticket tnc"</label>
+        </div>
+
+        <div class="opt-row checkline opt-full">
+          <input type="checkbox" id="includeAck" checked>
+          <label for="includeAck">Include "pax agree and acknowledge"</label>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <footer>
+    Runs entirely in your browser — nothing is uploaded. Parsing is rule-based, not true AI,<br>
+    so always give the generated remark a quick check before filing it.
+  </footer>
+
+</div>
+
+<div class="toast" id="toast">Remark copied!</div>
+
+<script>
+(function(){
+
+  /* ---------------- persistence for optional settings ---------------- */
+  const STORAGE_KEY = 'remarkDeskSettings';
+  function loadSettings(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    }catch(e){ return {}; }
+  }
+  function saveSettings(){
+    const s = {
+      defaultAgent: document.getElementById('defaultAgent').value.trim(),
+      customRemark: document.getElementById('customRemark').value.trim(),
+      includeBaggage: document.getElementById('includeBaggage').checked,
+      includeTnc: document.getElementById('includeTnc').checked,
+      includeAck: document.getElementById('includeAck').checked
+    };
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); }catch(e){}
+  }
+  (function initSettings(){
+    const s = loadSettings();
+    if(s.defaultAgent) document.getElementById('defaultAgent').value = s.defaultAgent;
+    if(s.customRemark) document.getElementById('customRemark').value = s.customRemark;
+    if(typeof s.includeBaggage === 'boolean') document.getElementById('includeBaggage').checked = s.includeBaggage;
+    if(typeof s.includeTnc === 'boolean') document.getElementById('includeTnc').checked = s.includeTnc;
+    if(typeof s.includeAck === 'boolean') document.getElementById('includeAck').checked = s.includeAck;
+    document.querySelectorAll('.options input').forEach(el=>{
+      el.addEventListener('change', saveSettings);
+      el.addEventListener('input', saveSettings);
+    });
+  })();
+
+  /* ---------------- small text helpers ---------------- */
+  function titleCase(word){
+    if(!word) return '';
+    return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+  }
+
+  function normDate(str){
+    if(!str) return '';
+    const compact = str.replace(/\s+/g,'').toUpperCase();
+    const m = compact.match(/^(\d{1,2})([A-Z]{3,9})(\d{2,4})?$/);
+    if(!m) return compact;
+    const day = m[1].padStart(2,'0');
+    const month = m[2].slice(0,3);
+    return day + month;
+  }
+
+  function normTime(str){
+    if(!str) return '';
+    return str.replace(/\s+/g,'').padStart(4,'0');
+  }
+
+  function normCabin(word){
+    if(!word) return '';
+    const w = word.toLowerCase();
+    if(w.startsWith('econ') || w === 'ecy') return 'ECY';
+    if(w.startsWith('bus')) return 'BUS';
+    if(w.startsWith('first')) return 'FIRST';
+    return word.toUpperCase();
+  }
+
+  /* ---------------- extraction ---------------- */
+  function parseName(text){
+    const m = text.match(/\b(ms|mrs|miss|mr|dr)\.?\s+([a-z]+)/i);
+    if(!m) return null;
+    return titleCase(m[1]) + ' ' + titleCase(m[2]);
+  }
+
+  function parsePax(text){
+    const adtM = text.match(/(\d+)\s*(adts?|adults?)\b/i);
+    const chdM = text.match(/(\d+)\s*(chds?|childs?|children)\b/i);
+    const infM = text.match(/(\d+)\s*(infs?|infants?)\b/i);
+    const paxM = text.match(/(\d+)\s*pax/i);
+
+    const adt = adtM ? parseInt(adtM[1],10) : 0;
+    const chd = chdM ? parseInt(chdM[1],10) : 0;
+    const inf = infM ? parseInt(infM[1],10) : 0;
+
+    const parts = [];
+    if(adt > 0) parts.push(adt + ' ADT');
+    if(chd > 0) parts.push(chd + ' CHD');
+    if(inf > 0) parts.push(inf + ' INF');
+
+    let total = adt + chd + inf;
+    if(total === 0 && paxM) total = parseInt(paxM[1],10);
+    if(total === 0) total = null;
+
+    return { total, breakdown: parts.join(', ') };
+  }
+
+  function parseTotal(text){
+    const m = text.match(/total\D{0,15}?([A-Za-z]{3})?\s*([\d,]+(?:\.\d{1,2})?)/i);
+    if(!m) return null;
+    let currency = m[1] ? m[1].toUpperCase() : '';
+    if(!currency){
+      const curM = text.match(/\b(MYR|PHP|USD|AUD|SGD|EUR|GBP|IDR|THB|HKD|CNY)\b/i);
+      if(curM) currency = curM[1].toUpperCase();
+    }
+    const amt = parseFloat(m[2].replace(/,/g,''));
+    if(isNaN(amt)) return null;
+    const formatted = amt.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+    return { currency, amount: formatted };
+  }
+
+  function parseAgent(text){
+    let m = text.match(/\b([A-Za-z]{2,}AGENT\d*)\s*-\s*([A-Za-z]+)\b/i);
+    if(m) return m[1].toUpperCase() + '-' + titleCase(m[2]);
+    m = text.match(/\b([A-Z0-9]{4,})\s*-\s*([A-Za-z]{3,})\s*$/);
+    if(m) return m[1].toUpperCase() + '-' + titleCase(m[2]);
+    return null;
+  }
+
+  // pull cabin + fare out of a text chunk; inheritCabin used when only a fare word is present
+  function parseCabinFare(block, inheritCabin){
+    const m = block.match(/\b(economy|business|first|ecy|bus)\b\.?\s*(basic|flex|flexi|value|standard|saver|classic|plus|premium|super|light|max)?/i);
+    if(m){
+      return { cabin: normCabin(m[1]), fare: m[2] ? m[2].toUpperCase() : '' };
+    }
+    const fareOnly = block.match(/\b(basic|flex|flexi|value|standard|saver|classic|plus|premium|super|light|max)\b/i);
+    if(fareOnly){
+      return { cabin: inheritCabin || '', fare: fareOnly[1].toUpperCase() };
+    }
+    return { cabin:'', fare:'' };
+  }
+
+  function parseSegmentBlock(block, opts){
+    opts = opts || {};
+    if(!block || !block.trim()) return null;
+
+    const routeM = block.match(/\b([A-Za-z]{3})\s*(?:-|to|>|–|—)\s*([A-Za-z]{3})\b/i);
+    const dateM = block.match(/\b(\d{1,2}\s*[A-Za-z]{3,9}\.?\s*(?:\d{2,4})?)\b/);
+    const timeM = block.match(/\b(\d{4})\s*-\s*(\d{4})(\+\s*1|\s+next\s*day)?\b/i);
+    const bagM = block.match(/(\d+)\s*kg/i);
+    const cf = parseCabinFare(block, opts.inheritCabin);
+
+    let origin = routeM ? routeM[1].toUpperCase() : (opts.fallbackOrigin || '');
+    let dest = routeM ? routeM[2].toUpperCase() : (opts.fallbackDest || '');
+
+    if(!routeM && !dateM && !timeM && !cf.cabin && !cf.fare) return null;
+
+    return {
+      origin, dest,
+      date: dateM ? normDate(dateM[1]) : '',
+      dep: timeM ? normTime(timeM[1]) : '',
+      arr: timeM ? normTime(timeM[2]) : '',
+      plus1: timeM && timeM[3] ? '+1' : '',
+      cabin: cf.cabin,
+      fare: cf.fare,
+      baggage: bagM ? bagM[1] + 'kg' : ''
+    };
+  }
+
+  function extractLegs(text){
+    const obMarker = text.match(/\bo\/?b\b\s*:?/i);
+    const ibMarker = text.match(/\bi\/?b\b\s*:?/i);
+
+    if(obMarker && ibMarker){
+      const obStart = obMarker.index + obMarker[0].length;
+      const ibIdx = ibMarker.index;
+      const obBlock = text.slice(obStart, ibIdx);
+
+      const ibStart = ibMarker.index + ibMarker[0].length;
+      const rest = text.slice(ibStart);
+      const totalM = rest.match(/\btotal\b/i);
+      const ibBlock = totalM ? rest.slice(0, totalM.index) : rest;
+
+      const ob = parseSegmentBlock(obBlock);
+      const ib = parseSegmentBlock(ibBlock, { inheritCabin: ob ? ob.cabin : '' });
+      return { ob, ib };
+    }
+
+    if(obMarker && !ibMarker){
+      const obStart = obMarker.index + obMarker[0].length;
+      const rest = text.slice(obStart);
+      const totalM = rest.match(/\btotal\b/i);
+      const obBlock = totalM ? rest.slice(0, totalM.index) : rest;
+      return { ob: parseSegmentBlock(obBlock), ib: null };
+    }
+
+    // no explicit OB/IB labels — fall back to order-of-appearance + "return" keyword
+    const routeRe = /\b([A-Za-z]{3})\s*(?:-|to)\s*([A-Za-z]{3})\b/gi;
+    let matches = [], mm;
+    while((mm = routeRe.exec(text)) !== null) matches.push(mm);
+
+    if(matches.length === 0) return { ob: null, ib: null };
+
+    const returnM = text.match(/\b(return|inbound)\b/i);
+
+    if(matches.length >= 2){
+      const obBlock = text.slice(matches[0].index, matches[1].index);
+      const restStart = matches[1].index;
+      const rest = text.slice(restStart);
+      const totalM = rest.match(/\btotal\b/i);
+      const ibBlock = totalM ? rest.slice(0, totalM.index) : rest;
+      const ob = parseSegmentBlock(obBlock);
+      const ib = parseSegmentBlock(ibBlock, { inheritCabin: ob ? ob.cabin : '' });
+      return { ob, ib };
+    }
+
+    // only one explicit route found
+    const splitIdx = (returnM && returnM.index > matches[0].index) ? returnM.index : null;
+    if(splitIdx){
+      const obBlock = text.slice(matches[0].index, splitIdx);
+      const rest = text.slice(splitIdx);
+      const totalM = rest.match(/\btotal\b/i);
+      const ibBlockRaw = totalM ? rest.slice(0, totalM.index) : rest;
+      const ob = parseSegmentBlock(obBlock);
+      const ib = parseSegmentBlock(ibBlockRaw, {
+        inheritCabin: ob ? ob.cabin : '',
+        fallbackOrigin: ob ? ob.dest : '',
+        fallbackDest: ob ? ob.origin : ''
+      });
+      return { ob, ib };
+    }
+
+    const rest = text.slice(matches[0].index);
+    const totalM = rest.match(/\btotal\b/i);
+    const obBlock = totalM ? rest.slice(0, totalM.index) : rest;
+    return { ob: parseSegmentBlock(obBlock), ib: null };
+  }
+
+  function legString(prefix, seg, includeBaggage){
+    if(!seg) return '';
+    const tokens = [prefix];
+    if(seg.date) tokens.push(seg.date);
+    if(seg.dep && seg.arr) tokens.push(seg.dep + '-' + seg.arr + (seg.plus1 || ''));
+    if(seg.origin && seg.dest) tokens.push(seg.origin + '-' + seg.dest);
+    const cabinFare = [seg.cabin, seg.fare].filter(Boolean).join(' ');
+    if(cabinFare) tokens.push(cabinFare);
+    if(includeBaggage && seg.baggage) tokens.push(seg.baggage);
+    return tokens.length > 1 ? tokens.join(' ') : '';
+  }
+
+  function overallRoute(ob, ib){
+    if(!ob || !ob.origin || !ob.dest) return '';
+    if(!ib || !ib.dest) return ob.origin + '-' + ob.dest;
+    return ob.origin + '-' + ob.dest + '-' + ib.dest;
+  }
+
+  /* ---------------- main generation ---------------- */
+  function generateRemark(raw, opts){
+    const text = raw.trim();
+    const warnings = [];
+
+    const name = parseName(text);
+    if(!name) warnings.push('customer name');
+
+    const pax = parsePax(text);
+    if(pax.total == null) warnings.push('passenger count');
+
+    const { ob, ib } = extractLegs(text);
+    if(!ob) warnings.push('outbound flight details');
+
+    const total = parseTotal(text);
+    if(!total) warnings.push('total amount');
+
+    let agent = parseAgent(text);
+    if(!agent && opts.defaultAgent) agent = opts.defaultAgent;
+    if(!agent) warnings.push('agent code');
+
+    const parts = [];
+
+    let opener = name ? (name + ' called to booked a flight') : '[MISSING NAME] called to booked a flight';
+    if(pax.total != null){
+      opener += ' for ' + pax.total + ' pax' + (pax.breakdown ? ' (' + pax.breakdown + ')' : '');
+    }
+    parts.push(opener);
+
+    const route = overallRoute(ob, ib);
+    if(route) parts.push(route);
+
+    const obStr = legString('OB', ob, opts.includeBaggage);
+    if(obStr) parts.push(obStr);
+
+    const ibStr = legString('IB', ib, opts.includeBaggage);
+    if(ibStr) parts.push(ibStr);
+
+    if(total) parts.push('total ' + (total.currency || '[CURRENCY]') + ' ' + total.amount);
+
+    if(opts.includeTnc) parts.push('advised pax ticket tnc');
+    if(opts.includeAck) parts.push('pax agree and acknowledge');
+
+    if(opts.customRemark) parts.push(opts.customRemark);
+
+    if(agent) parts.push(agent);
+
+    return { remark: parts.join(' / '), warnings };
+  }
+
+  /* ---------------- UI wiring ---------------- */
+  const rawInput = document.getElementById('rawInput');
+  const outputText = document.getElementById('outputText');
+  const ticket = document.getElementById('ticket');
+  const ticketStatus = document.getElementById('ticketStatus');
+  const warnListEl = document.getElementById('warnList');
+  const outputActions = document.getElementById('outputActions');
+  const toast = document.getElementById('toast');
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(()=> toast.classList.remove('show'), 1600);
+  }
+
+  document.getElementById('generateBtn').addEventListener('click', function(){
+    const raw = rawInput.value;
+    if(!raw.trim()){
+      rawInput.focus();
+      return;
+    }
+
+    const opts = {
+      includeBaggage: document.getElementById('includeBaggage').checked,
+      includeTnc: document.getElementById('includeTnc').checked,
+      includeAck: document.getElementById('includeAck').checked,
+      customRemark: document.getElementById('customRemark').value.trim(),
+      defaultAgent: document.getElementById('defaultAgent').value.trim()
+    };
+
+    const result = generateRemark(raw, opts);
+    outputText.value = result.remark;
+    ticket.classList.add('show');
+    outputActions.style.display = 'flex';
+
+    if(result.warnings.length){
+      ticketStatus.textContent = 'check before sending';
+      ticketStatus.className = 'status warn';
+      warnListEl.style.display = 'block';
+      warnListEl.innerHTML = '<b>Couldn\u2019t confidently find:</b> ' + result.warnings.join(', ') + '. Edit the remark above if needed.';
+    } else {
+      ticketStatus.textContent = 'looks complete';
+      ticketStatus.className = 'status ok';
+      warnListEl.style.display = 'none';
+      warnListEl.innerHTML = '';
+    }
+
+    outputText.scrollIntoView({ behavior:'smooth', block:'center' });
+  });
+
+  document.getElementById('clearBtn').addEventListener('click', function(){
+    rawInput.value = '';
+    outputText.value = '';
+    ticket.classList.remove('show');
+    outputActions.style.display = 'none';
+    warnListEl.style.display = 'none';
+    rawInput.focus();
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    outputText.select();
+    outputText.setSelectionRange(0, 999999);
+    const text = outputText.value;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        showToast('Remark copied!');
+      }).catch(function(){
+        document.execCommand('copy');
+        showToast('Remark copied!');
+      });
+    } else {
+      document.execCommand('copy');
+      showToast('Remark copied!');
+    }
+  });
+
+  // allow Ctrl/Cmd+Enter in the paste box to generate
+  rawInput.addEventListener('keydown', function(e){
+    if((e.ctrlKey || e.metaKey) && e.key === 'Enter'){
+      document.getElementById('generateBtn').click();
+    }
+  });
+
+})();
+</script>
+
+</body>
+</html>
+    <script src="/script.js"></script>
+  </body>
+
+</html>
